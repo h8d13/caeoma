@@ -39,6 +39,9 @@ So `root:root`, `C.UTF-8`, `us`, `UTC` unless `mkosi.local.conf` says otherwise.
 
 1. `/usr` is the image. Plain `pacman` (or anything writing to `/usr`) still
    works, on an overlay kept per version: a new version starts without it.
+   Not a kernel upgrade there: the version keeps booting its own kernel,
+   whose modules are then gone until `__NAME__ commit` (upgrades go through
+   `__NAME__ update`).
 2. To keep packages: `__NAME__ update [pacman args]` (`caeoma update`), default `-Syu`,
    then reboot :) It stages a new image; each update builds on the newest staged one,
    `__NAME__ discard` starts over. `-S` without `-u` is refused (partial upgrade).

@@ -39,11 +39,13 @@ flowchart TD
 		SB["sd-boot picks UKI (boot counting +3):<br/>newest good; a spent host-only UKI<br/>falls back to its version's fallback"]
 		GEN["initrd: ID-usr-generator<br/>reads os-release IMAGE_ID/VERSION"]
 		M1["mount top level at /sysroot/system"]
-		M2["mount VER.erofs subdir usr/<br/>at /sysusr/usr, bind to /sysroot/usr"]
+		M2["mount VER.erofs subdir usr/<br/>at /sysusr/usr"]
+		UO["overlay at /sysroot/usr<br/>lower = /sysusr/usr<br/>upper = @var/lib/ID/usr/VER<br/>(a *.committed upper deleted first)<br/>redirect_dir=off"]
 		ROOT["@system as / (gpt-auto, rootflags)"]
 		DD["ID-etc-dedup (first boot of VER)<br/>drop upper entries the image<br/>ships alike (old or new lower),<br/>whiteouts of what it lacks too"]
 		M3["overlay at /sysroot/etc<br/>lower = factory/etc of VER<br/>upper = @etc/upper"]
 		SB --> GEN --> M1 --> M2 --> DD --> M3
+		M2 --> UO
 		GEN --> ROOT
 	end
 
@@ -57,11 +59,12 @@ flowchart TD
 		ETC["/etc: image defaults, local<br/>edits/deletes copied up and kept"]
 		VM["var.mount: @var at /var<br/>(unit file: journald released at shutdown)"]
 		PAC["ID-state-generator (carry rules)<br/>/usr/lib/sysimage/pacman/local bound on /var/lib/pacman/local"]
-		SX["systemd-sysext Mutable=yes, redirect_dir=off<br/>anchor ext in /run<br/>writable /usr, upper per version<br/>/var/lib/ID/usr/VER"]
+		SX["/usr: writable since the initrd<br/>upper per version<br/>/var/lib/ID/usr/VER"]
 		SX --> PAC
 	end
 
 	M3 --> RUN
+	UO --> RUN
 	ROOT --> RUN
 ```
 
