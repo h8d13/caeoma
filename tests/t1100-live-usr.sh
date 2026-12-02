@@ -1,8 +1,8 @@
 #!/bin/bash
-# Writable /usr (sysext Mutable=yes): writes on the box (pacman -S, a dir
-# rename) land in the running version's upper and persist across reboots;
-# a new version starts with an empty upper, the old one keeps its own.
-# /opt is not sysext's.
+# Writable /usr (the usr generator's overlay): writes on the box (pacman
+# -S, a dir rename) land in the running version's upper and persist across
+# reboots; a new version starts with an empty upper, the old one keeps its
+# own. PID 1 starts from the merged /usr. /opt is a plain directory.
 
 # shellcheck source=test-lib.sh
 . /root/tests/test-lib.sh
@@ -11,17 +11,19 @@
 # shellcheck disable=SC2034 # used in the test strings (eval)
 upper="/var/lib/$IMAGE_ID/usr"
 
+# True when /usr is the image under the running version's upper.
+on_upper() {
+	findmnt --noheadings --output FSTYPE,OPTIONS /usr |
+		grep "^overlay .*upperdir=[^,]*/@var/lib/$IMAGE_ID/usr/$IMAGE_VERSION,"
+}
+
 if test_stage 1; then
 	echo "$IMAGE_VERSION" > "$TEST_STATE/v1"
-	test_expect_success '/usr is merged with the anchor' '
-		systemd-sysext status | grep "^/usr .*$IMAGE_ID-anchor"
+	test_expect_success '/usr is the image under the version upper' '
+		on_upper
 	'
-	test_expect_success '/opt is not managed by sysext' '
-		systemd-sysext status | grep "^/opt *- "
-	'
-	test_expect_success 'writes go to the version upper' '
-		test "$(readlink /var/lib/extensions.mutable/usr)" = \
-			"$upper/$IMAGE_VERSION"
+	test_expect_success 'PID 1 started from the merged /usr' '
+		test /proc/1/exe -ef /usr/lib/systemd/systemd
 	'
 	test_expect_success 'package DB is bound from the merged /usr' '
 		test "$(findmnt --noheadings --output FSTYPE /var/lib/pacman/local)" \
@@ -67,8 +69,7 @@ if test_stage 3; then
 		test "$IMAGE_VERSION" = "$(cat "$TEST_STATE/next")"
 	'
 	test_expect_success 'the new version starts with an empty upper' '
-		test "$(readlink /var/lib/extensions.mutable/usr)" = \
-			"$upper/$IMAGE_VERSION" &&
+		on_upper &&
 		! command -v tree && ! pacman -Q tree &&
 		ls /usr/share/licenses/zstd/LICENSE
 	'
