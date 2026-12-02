@@ -25,7 +25,8 @@ id="$2"
 version="$3"
 etc="$root/system/@etc"
 upper="$etc/upper"
-new="$root/usr/share/factory/etc"
+# The overlay's lower: the image's, without the box's /usr writes.
+new=/sysusr/usr/share/factory/etc
 stamp="$etc/lower-version"
 old_mnt="/run/$id-etc-dedup"
 

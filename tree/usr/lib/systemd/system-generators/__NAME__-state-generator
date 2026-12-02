@@ -2,8 +2,8 @@
 # carry rules (/usr/lib/__NAME__/state): bind /usr/lib/sysimage/<x> back to
 # /var/lib/<x>, as NixOS impermanence generates its bind mounts. A bind,
 # not a symlink: libalpm replaces a symlinked local/ with a directory of
-# only its new entries. After the sysext /usr is merged, so live writes
-# (pacman -S on the box) land in the version's upper with the files.
+# only its new entries. /usr has the version's upper since the initrd, so
+# live writes (pacman -S on the box) land in it with the files.
 
 set -eu
 
@@ -20,7 +20,6 @@ while read -r verb path; do
 		[Unit]
 		DefaultDependencies=no
 		RequiresMountsFor=/var
-		After=systemd-sysext.service
 		Before=sysinit.target umount.target
 		Conflicts=umount.target
 

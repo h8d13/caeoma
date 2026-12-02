@@ -217,7 +217,7 @@ strip_overlay_xattrs() {
 
 # commit: the box's changes as the upper, copied before the overlay mounts
 # (an upper changed under a mounted overlay is undefined). The running
-# version's /usr upper (sysext), the /etc upper minus machine state: that
+# version's /usr upper, the /etc upper minus machine state: that
 # stays the box's, never inside an image (the erofs files are readable by
 # all). Through /system: one mount, so reflinked.
 take_box_changes() {
